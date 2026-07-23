@@ -1,0 +1,61 @@
+---
+- name: Get current PAN-OS version
+  paloaltonetworks.panos.panos_op:
+    provider:
+      ip_address: "{{ palo_ip_address }}"
+      username: "{{ palo_username }}"
+      password: "{{ palo_password }}"
+    cmd: show system info
+  register: system_info
+
+- name: Display current PAN-OS version
+  ansible.builtin.debug:
+    msg: "Current PAN-OS version: {{ (system_info.stdout | from_json).response.result.system['sw-version'] }}"
+
+- name: Check available PAN-OS software versions
+  paloaltonetworks.panos.panos_op:
+    provider:
+      ip_address: "{{ palo_ip_address }}"
+      username: "{{ palo_username }}"
+      password: "{{ palo_password }}"
+    cmd: request system software check
+
+- name: Download target PAN-OS version
+  paloaltonetworks.panos.panos_software:
+    provider:
+      ip_address: "{{ palo_ip_address }}"
+      username: "{{ palo_username }}"
+      password: "{{ palo_password }}"
+    version: "{{ panos_version }}"
+    download: true
+    install: false
+    restart: false
+
+- name: Install target PAN-OS version
+  paloaltonetworks.panos.panos_software:
+    provider:
+      ip_address: "{{ palo_ip_address }}"
+      username: "{{ palo_username }}"
+      password: "{{ palo_password }}"
+    version: "{{ panos_version }}"
+    download: false
+    install: true
+    restart: "{{ panos_restart }}"
+
+- name: Wait for firewall to come back online
+  paloaltonetworks.panos.panos_op:
+    provider:
+      ip_address: "{{ palo_ip_address }}"
+      username: "{{ palo_username }}"
+      password: "{{ palo_password }}"
+    cmd: show system info
+  register: post_upgrade_info
+  retries: 30
+  delay: 60
+  until: post_upgrade_info is not failed
+  when: panos_restart | bool
+
+- name: Display updated PAN-OS version
+  ansible.builtin.debug:
+    msg: "Updated PAN-OS version: {{ (post_upgrade_info.stdout | from_json).response.result.system['sw-version'] }}"
+  when: panos_restart | bool

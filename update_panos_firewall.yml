@@ -1,0 +1,7 @@
+---
+- name: Update PAN-OS on Palo Alto Firewall
+  hosts: localhost
+  gather_facts: false
+
+  roles:
+    - update_panos_firewall
