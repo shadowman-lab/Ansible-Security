@@ -1,0 +1,7 @@
+---
+- name: Manage auditd rules
+  hosts: all
+  gather_facts: false
+
+  roles:
+    - auditd

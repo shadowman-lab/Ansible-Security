@@ -1,0 +1,21 @@
+---
+- name: Ensure auditd is installed
+  ansible.builtin.package:
+    name: audit
+    state: present
+
+- name: Ensure auditd is enabled and running
+  ansible.builtin.service:
+    name: auditd
+    state: started
+    enabled: true
+
+- name: Deploy audit rules
+  ansible.builtin.copy:
+    dest: "/etc/audit/rules.d/{{ item.filename }}.rules"
+    content: "{{ item.rule }}\n"
+    owner: root
+    group: root
+    mode: "0640"
+  loop: "{{ auditd_rules }}"
+  notify: Reload audit rules
