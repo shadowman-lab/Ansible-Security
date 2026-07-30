@@ -1,6 +1,6 @@
 ---
 - name: Add auditd rules
-  hosts: all
+  hosts: "{{ vm_name | default('all') }}"
   gather_facts: false
 
   roles:
