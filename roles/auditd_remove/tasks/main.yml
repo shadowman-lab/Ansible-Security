@@ -1,0 +1,7 @@
+---
+- name: Remove audit rules
+  ansible.builtin.file:
+    path: "/etc/audit/rules.d/{{ item.filename }}.rules"
+    state: absent
+  loop: "{{ auditd_rules }}"
+  notify: Reload audit rules

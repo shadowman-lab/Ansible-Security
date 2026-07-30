@@ -1,7 +1,7 @@
 ---
-- name: Manage auditd rules
+- name: Remove auditd rules
   hosts: all
   gather_facts: false
 
   roles:
-    - auditd
+    - auditd_remove
