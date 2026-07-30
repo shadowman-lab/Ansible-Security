@@ -2,9 +2,7 @@
 auditd_rules:
   - rule: "-a always,exit -F dir=/var/www/html/ -F perm=wa -F key=web-content-modify"
     filename: web-content
-  - rule: "-a always,exit -F path=/etc/passwd -F perm=wa -F key=user-modify"
-    filename: user-modify
-  - rule: "-a always,exit -F path=/etc/shadow -F perm=wa -F key=shadow-modify"
-    filename: shadow-modify
   - rule: "-a always,exit -F path=/etc/sudoers -F perm=wa -F key=sudoers-modify"
-    filename: sudoers-modify
+    filename: sudoers-file-modify
+  - rule: "-a always,exit -F dir=/etc/sudoers.d/ -F perm=wa -F key=sudoers-modify"
+    filename: sudoers-folder-modify
