@@ -1,0 +1,13 @@
+---
+- name: Remove SACL audit rules from watched files
+  ansible.windows.win_shell: |
+    $acl = Get-Acl -Path "{{ item.path }}" -Audit
+    $rule = New-Object System.Security.AccessControl.FileSystemAuditRule(
+        "{{ item.identity }}", "{{ item.rights }}", "{{ item.audit_flags }}"
+    )
+    $acl.RemoveAuditRule($rule) | Out-Null
+    Set-Acl -Path "{{ item.path }}" -AclObject $acl
+  loop: "{{ win_sacl_rules }}"
+  loop_control:
+    label: "{{ item.path }}"
+  changed_when: true

@@ -1,0 +1,9 @@
+---
+win_audit_policy_subcategories:
+  - "File System"
+
+win_sacl_rules:
+  - path: 'C:\inetpub\wwwroot\index.html'
+    identity: Everyone
+    rights: "WriteData,Delete"
+    audit_flags: "Success,Failure"

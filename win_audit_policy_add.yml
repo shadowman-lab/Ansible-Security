@@ -1,0 +1,7 @@
+---
+- name: Add Windows advanced audit policy and SACL rules
+  hosts: "{{ vm_name | default('all') }}"
+  gather_facts: false
+
+  roles:
+    - win_audit_policy_add
