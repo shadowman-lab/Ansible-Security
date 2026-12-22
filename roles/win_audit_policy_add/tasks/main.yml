@@ -1,19 +1,19 @@
 ---
 - name: Enable advanced audit policy subcategories
-  ansible.windows.win_shell: >
-    auditpol /set /subcategory:"{{ item }}" /success:enable /failure:enable
+  ansible.windows.win_audit_policy_system:
+    subcategory: "{{ item }}"
+    audit_type: "{{ win_audit_policy_audit_type }}"
   loop: "{{ win_audit_policy_subcategories }}"
-  changed_when: true
 
-- name: Deploy SACL audit rules on watched files
-  ansible.windows.win_shell: |
-    $acl = Get-Acl -Path "{{ item.path }}" -Audit
-    $rule = New-Object System.Security.AccessControl.FileSystemAuditRule(
-        "{{ item.identity }}", "{{ item.rights }}", "{{ item.audit_flags }}"
-    )
-    $acl.AddAuditRule($rule)
-    Set-Acl -Path "{{ item.path }}" -AclObject $acl
+- name: Deploy SACL audit rules on watched folders
+  ansible.windows.win_audit_rule:
+    path: "{{ item.path }}"
+    user: "{{ item.identity }}"
+    rights: "{{ item.rights }}"
+    audit_flags: "{{ item.audit_flags }}"
+    inheritance_flags: "{{ item.inheritance_flags }}"
+    propagation_flags: "{{ item.propagation_flags }}"
+    state: present
   loop: "{{ win_sacl_rules }}"
   loop_control:
     label: "{{ item.path }}"
-  changed_when: true

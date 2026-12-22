@@ -2,8 +2,35 @@
 win_audit_policy_subcategories:
   - "File System"
 
+win_audit_policy_audit_type:
+  - success
+  - failure
+
 win_sacl_rules:
-  - path: 'C:\inetpub\wwwroot\index.html'
+  - path: 'C:\inetpub\wwwroot'
     identity: Everyone
-    rights: "WriteData,Delete"
-    audit_flags: "Success,Failure"
+    rights:
+      - WriteData
+      - Delete
+    inheritance_flags:
+      - ContainerInherit
+      - ObjectInherit
+    propagation_flags: "None"
+    audit_flags:
+      - success
+      - failure
+
+  # Example: watch a single file instead of the folder. A file has no
+  # children, so inheritance/propagation flags must be "None" - the rule
+  # does not survive the file being deleted and redeployed.
+  # - path: 'C:\inetpub\wwwroot\index.html'
+  #   identity: Everyone
+  #   rights:
+  #     - WriteData
+  #     - Delete
+  #   inheritance_flags:
+  #     - "None"
+  #   propagation_flags: "None"
+  #   audit_flags:
+  #     - success
+  #     - failure
