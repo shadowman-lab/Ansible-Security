@@ -1,4 +1,10 @@
 ---
+win_audit_policy_subcategories:
+  - "File System"
+
+win_audit_policy_audit_type:
+  - none
+
 # rights/audit_flags/inheritance_flags are not required when state is
 # absent - win_audit_rule removes all rules matching path + user.
 win_sacl_rules:

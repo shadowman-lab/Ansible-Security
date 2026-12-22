@@ -7,3 +7,9 @@
   loop: "{{ win_sacl_rules }}"
   loop_control:
     label: "{{ item.path }}"
+
+- name: Disable advanced audit policy subcategories
+  ansible.windows.win_audit_policy_system:
+    subcategory: "{{ item }}"
+    audit_type: "{{ win_audit_policy_audit_type }}"
+  loop: "{{ win_audit_policy_subcategories }}"
